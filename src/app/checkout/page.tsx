@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import DesktopHeader from '@/components/layout/DesktopHeader';
 
@@ -10,8 +11,8 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStep, setProcessingStep] = useState<'securing' | 'authorizing' | 'success'>('securing');
   const [isDone, setIsDone] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
   const [isClient, setIsClient] = useState(false);
 
   const cart = useStore((state) => state.cart);
@@ -20,7 +21,6 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => setIsClient(true), 0);
-    // If cart is empty and page is loaded, redirect to cart page
     if (hasHydrated && cart.length === 0 && !isProcessing && !isDone) {
       router.replace('/cart');
     }
@@ -37,32 +37,43 @@ export default function CheckoutPage() {
     if (isProcessing || isDone) return;
     
     setIsProcessing(true);
+    setProcessingStep('securing');
+
     if (typeof window !== 'undefined' && window.navigator && window.navigator.vibrate) {
       window.navigator.vibrate(50);
     }
 
+    // Step 1: Securing Connection (0ms - 800ms)
     setTimeout(() => {
-      setIsProcessing(false);
-      setIsDone(true);
-      
-      // Simulate dopamine toast
-      setToastMessage('Dopamine Hit Received! ⚡️');
+      setProcessingStep('authorizing');
       if (typeof window !== 'undefined' && window.navigator && window.navigator.vibrate) {
-        window.navigator.vibrate([10, 50, 10]);
+        window.navigator.vibrate(30);
       }
-
-      // Create simulated order in Zustand
-      const orderId = createOrder(
-        '402, Sunshine Apartments, 7th Cross, Koramangala, Bengaluru, Karnataka 560034',
-        paymentMethod === 'upi' ? 'UPI (Google Pay/PhonePe)' : paymentMethod === 'card' ? 'Credit Card' : 'ShopFeel Wallet'
-      );
-
-      // Redirect to Order Tracking page after another short delay
+      
+      // Step 2: Authorizing Card (800ms - 1700ms)
       setTimeout(() => {
-        setToastMessage('');
-        router.push(`/order/${orderId}`);
-      }, 1500);
-    }, 2000);
+        setProcessingStep('success');
+        if (typeof window !== 'undefined' && window.navigator && window.navigator.vibrate) {
+          window.navigator.vibrate([10, 50, 10, 50, 150]);
+        }
+        
+        // Step 3: Success Completion (1700ms - 2500ms)
+        setTimeout(() => {
+          setIsProcessing(false);
+          setIsDone(true);
+          
+          // Create the simulated order inside Zustand
+          const orderId = createOrder(
+            '402, Sunshine Apartments, 7th Cross, Koramangala, Bengaluru, Karnataka 560034',
+            paymentMethod === 'upi' ? 'UPI (Google Pay/PhonePe)' : paymentMethod === 'card' ? 'Credit Card' : 'ShopFeel Wallet'
+          );
+
+          router.push(`/order/${orderId}`);
+        }, 1200);
+
+      }, 1100);
+
+    }, 800);
   };
 
   if (!isClient || !hasHydrated || cart.length === 0) {
@@ -75,12 +86,84 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-background pb-36 flex flex-col relative">
-      {/* Dopamine Toast */}
-      {toastMessage && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 bg-on-surface text-surface px-6 py-4 rounded-full shadow-2xl z-[100] font-extrabold animate-bounce text-sm text-center">
-          {toastMessage}
-        </div>
-      )}
+      
+      {/* Immersive Payment Gateway Processing Modal Overlay */}
+      <AnimatePresence>
+        {isProcessing && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-md z-[200] flex items-center justify-center p-5"
+          >
+            <motion.div 
+              initial={{ scale: 0.9, y: 15 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 15 }}
+              className="bg-white rounded-[32px] p-8 w-full max-w-sm text-center shadow-2xl border border-outline-variant/15 flex flex-col items-center space-y-6 overflow-hidden"
+            >
+              {/* Animated Icon Loader Area */}
+              <div className="relative w-28 h-28 flex items-center justify-center">
+                {processingStep === 'securing' && (
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <div className="w-24 h-24 rounded-full border-4 border-surface-container-high border-t-primary animate-spin" />
+                    <span className="material-symbols-outlined text-[36px] text-primary absolute">shield_lock</span>
+                  </motion.div>
+                )}
+
+                {processingStep === 'authorizing' && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute inset-0 flex flex-col items-center justify-center"
+                  >
+                    {/* Simulated Card Reader */}
+                    <div className="w-16 h-8 bg-on-surface rounded-t-md border-b border-surface/30 relative flex items-center justify-center">
+                      <div className="w-10 h-1 bg-green-500 rounded-full animate-pulse" />
+                    </div>
+                    {/* Sliding Credit Card */}
+                    <motion.div 
+                      animate={{ y: [-15, 0, -15] }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                      className="w-12 h-8 bg-primary rounded-sm shadow-md mt-1 flex items-center p-1"
+                    >
+                      <div className="w-3 h-2 bg-yellow-400 rounded-xs" />
+                    </motion.div>
+                  </motion.div>
+                )}
+
+                {processingStep === 'success' && (
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1, rotate: [0, -10, 10, 0] }}
+                    className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white shadow-lg"
+                  >
+                    <span className="material-symbols-outlined text-[48px] fill-icon">done</span>
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Status Copywriting */}
+              <div className="space-y-1">
+                <h3 className="font-extrabold text-lg text-on-surface">
+                  {processingStep === 'securing' && 'Securing Connection'}
+                  {processingStep === 'authorizing' && 'Authorizing Payment'}
+                  {processingStep === 'success' && 'Payment Approved!'}
+                </h3>
+                <p className="text-xs text-on-surface-variant max-w-[240px] mx-auto leading-relaxed">
+                  {processingStep === 'securing' && 'Connecting to secure gateway. Please wait...'}
+                  {processingStep === 'authorizing' && 'Verifying payment credentials with your bank...'}
+                  {processingStep === 'success' && 'Transaction completed successfully! Preparing invoice...'}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Desktop Header */}
       <DesktopHeader />
@@ -123,7 +206,7 @@ export default function CheckoutPage() {
                 <h3 className="font-bold text-sm text-on-surface uppercase tracking-wider">Delivery Address</h3>
                 <button className="text-primary font-bold text-xs uppercase cursor-pointer hover:underline">Change</button>
               </div>
-              <div className="bg-surface-container-lowest rounded-[24px] p-5 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] flex gap-4 items-start border border-surface-variant/35">
+              <div className="bg-surface-container-lowest rounded-[24px] p-5 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] flex gap-4 items-start border border-surface-container/20">
                 <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-on-primary-fixed fill-icon">location_on</span>
                 </div>
@@ -249,7 +332,7 @@ export default function CheckoutPage() {
           {/* Right Column: Order Summary & Place Order */}
           <div className="space-y-6">
             {/* Order Summary Card */}
-            <section className="bg-surface-container-lowest rounded-[24px] p-5 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant/35">
+            <section className="bg-surface-container-lowest rounded-[24px] p-5 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-container/20">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-bold text-sm text-on-surface uppercase tracking-wider">Order Summary</h2>
                 <span className="text-primary font-bold text-sm">{cart.length} {cart.length === 1 ? 'Item' : 'Items'}</span>
@@ -280,28 +363,10 @@ export default function CheckoutPage() {
               {/* Desktop-only Place Order CTA */}
               <button 
                 onClick={handlePlaceOrder}
-                className={`hidden lg:flex w-full py-4 rounded-[18px] font-bold text-sm transition-all duration-300 items-center justify-center gap-2 shadow-lg cursor-pointer mt-6 ${
-                  isDone 
-                    ? 'bg-tertiary text-white' 
-                    : 'bg-primary-container text-white dopamine-progress-glow hover:brightness-105 active:scale-[0.98]'
-                }`}
+                className="hidden lg:flex w-full py-4 rounded-[18px] font-bold text-sm bg-primary-container text-white hover:brightness-105 active:scale-[0.98] transition-all duration-300 items-center justify-center gap-2 shadow-lg cursor-pointer mt-6"
               >
-                {isProcessing ? (
-                  <>
-                    <span className="material-symbols-outlined animate-spin text-lg">sync</span>
-                    <span>Processing...</span>
-                  </>
-                ) : isDone ? (
-                  <>
-                    <span className="material-symbols-outlined text-lg">check_circle</span>
-                    <span>Order Simulated!</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Place Fake Order</span>
-                    <span className="material-symbols-outlined text-lg">trending_flat</span>
-                  </>
-                )}
+                <span>Place Order</span>
+                <span className="material-symbols-outlined text-lg">trending_flat</span>
               </button>
             </section>
           </div>
@@ -310,37 +375,14 @@ export default function CheckoutPage() {
       </main>
 
       {/* Bottom Sticky Action Bar (Mobile Only) */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-md w-full p-5 bg-white/90 backdrop-blur-xl border-t border-surface-variant/20 z-50 lg:hidden">
-        <div className="flex flex-col items-center gap-2">
-          <button 
-            onClick={handlePlaceOrder}
-            className={`w-full py-4 rounded-[18px] font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-lg cursor-pointer ${
-              isDone 
-                ? 'bg-tertiary text-white shadow-tertiary/20' 
-                : 'bg-primary-container text-white dopamine-progress-glow hover:shadow-lg active:scale-[0.98]'
-            }`}
-          >
-            {isProcessing ? (
-              <>
-                <span className="material-symbols-outlined animate-spin text-lg">sync</span>
-                <span>Processing...</span>
-              </>
-            ) : isDone ? (
-              <>
-                <span className="material-symbols-outlined text-lg">check_circle</span>
-                <span>Order Simulated!</span>
-              </>
-            ) : (
-              <>
-                <span>Place Fake Order</span>
-                <span className="material-symbols-outlined text-lg">trending_flat</span>
-              </>
-            )}
-          </button>
-          <p className="text-on-surface-variant text-[10px] opacity-70">
-            No real payment will be made.
-          </p>
-        </div>
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-md w-full p-5 bg-white/95 backdrop-blur-xl border-t border-surface-variant/20 z-50 lg:hidden">
+        <button 
+          onClick={handlePlaceOrder}
+          className="w-full py-4 rounded-[18px] font-bold text-sm bg-primary-container text-white hover:shadow-lg active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Place Order</span>
+          <span className="material-symbols-outlined text-lg">trending_flat</span>
+        </button>
       </div>
     </div>
   );

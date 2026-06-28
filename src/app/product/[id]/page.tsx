@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import ConfettiEffect from '@/components/ui/ConfettiEffect';
 import DesktopHeader from '@/components/layout/DesktopHeader';
@@ -156,14 +156,25 @@ export default function ProductDetailPage() {
           <div>
             {/* Hero Image Card */}
             <section className="relative w-full aspect-square rounded-[32px] overflow-hidden bg-surface-container shadow-md">
-              <Image
-                src={`/images/${activeImage}`}
-                alt={product.name}
-                fill
-                priority
-                className="object-cover transition-transform duration-700 hover:scale-105"
-              />
-              <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeImage}
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.3 }}
+                  className="w-full h-full relative"
+                >
+                  <Image
+                    src={`/images/${activeImage}`}
+                    alt={product.name}
+                    fill
+                    priority
+                    className="object-cover"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1 shadow-sm z-10">
                 <span className="material-symbols-outlined text-[#FFD700] text-sm fill-icon">star</span>
                 <span className="font-bold text-xs text-on-surface">{product.rating} ({product.reviewsCount})</span>
               </div>
@@ -173,8 +184,10 @@ export default function ProductDetailPage() {
             {product.gallery.length > 1 && (
               <section className="flex gap-3 mt-4 overflow-x-auto hide-scrollbar snap-x">
                 {product.gallery.map((img, idx) => (
-                  <div 
+                  <motion.div 
                     key={idx}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => setActiveImage(img)}
                     className={`flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden snap-start cursor-pointer border-2 transition-all ${
                       activeImage === img
@@ -189,7 +202,7 @@ export default function ProductDetailPage() {
                       height={80}
                       className="w-full h-full object-cover"
                     />
-                  </div>
+                  </motion.div>
                 ))}
               </section>
             )}
@@ -207,7 +220,10 @@ export default function ProductDetailPage() {
                   )}
                   <h2 className="font-bold text-2xl lg:text-3xl text-on-surface mt-1">{product.name}</h2>
                 </div>
-                <span className="font-bold text-2xl text-on-surface">${product.price}</span>
+                <div className="text-right">
+                  <span className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider block leading-none mb-1">Potential Saving</span>
+                  <span className="font-extrabold text-2xl text-primary">${product.price.toFixed(2)}</span>
+                </div>
               </div>
 
               {/* Info Badges */}
@@ -254,10 +270,10 @@ export default function ProductDetailPage() {
             {/* Desktop-only Add to Cart / Checkout Actions */}
             <section className="hidden lg:block pt-6 border-t border-surface-container-high/30">
               <div className="flex items-center justify-between mb-4">
-                <span className="font-bold text-sm text-on-surface-variant">Total Price</span>
+                <span className="font-bold text-sm text-on-surface-variant">Total Potential Saving</span>
                 <span className="font-extrabold text-2xl text-on-surface">${product.price.toFixed(2)}</span>
               </div>
-              <div className="flex gap-4">
+              <div className="flex gap-4 items-center">
                 <button
                   onClick={handleFavoriteClick}
                   className={`w-14 h-14 rounded-squircle flex items-center justify-center border transition-all cursor-pointer ${
@@ -268,21 +284,24 @@ export default function ProductDetailPage() {
                 >
                   <span className={`material-symbols-outlined ${fav ? 'fill-icon' : ''}`}>favorite</span>
                 </button>
-                <button 
-                  onClick={handleButtonClick}
-                  className={`flex-grow h-14 rounded-squircle font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-300 cursor-pointer ${
-                    isAdding 
-                      ? 'bg-green-600 text-white' 
-                      : isInCart
-                        ? 'bg-tertiary text-white hover:brightness-110 dopamine-progress-glow'
-                        : 'bg-primary-container text-white hover:brightness-110 dopamine-progress-glow'
-                  }`}
-                >
-                  <span className="material-symbols-outlined">
-                    {isAdding ? 'check_circle' : isInCart ? 'shopping_bag' : 'shopping_cart'}
-                  </span>
-                  <span>{isAdding ? 'ADDED!' : isInCart ? 'GO TO CART' : 'ADD TO CART'}</span>
-                </button>
+                <div className="flex-grow flex flex-col items-center">
+                  <button 
+                    onClick={handleButtonClick}
+                    className={`w-full h-14 rounded-squircle font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-300 cursor-pointer ${
+                      isAdding 
+                        ? 'bg-green-600 text-white' 
+                        : isInCart
+                          ? 'bg-tertiary text-white hover:brightness-110 dopamine-progress-glow'
+                          : 'bg-primary-container text-white hover:brightness-110 dopamine-progress-glow'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined">
+                      {isAdding ? 'check_circle' : isInCart ? 'shopping_bag' : 'shopping_cart'}
+                    </span>
+                    <span>{isAdding ? 'EXPERIENCING...' : isInCart ? 'GO TO CART' : 'EXPERIENCE SHOPPING'}</span>
+                  </button>
+                  <span className="text-[10px] text-on-surface-variant font-semibold mt-1.5 opacity-70">Add item - No payment required</span>
+                </div>
               </div>
             </section>
           </div>
@@ -300,7 +319,7 @@ export default function ProductDetailPage() {
                     src={`/images/${recommendedLarge.image}`}
                     alt={recommendedLarge.name}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover group-hover:scale-102 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-5">
                     <span className="text-white/80 font-bold text-[10px] uppercase tracking-wider">Perfect Pair</span>
@@ -319,7 +338,7 @@ export default function ProductDetailPage() {
                       src={`/images/${recommendedSmall1.image}`}
                       alt={recommendedSmall1.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover group-hover:scale-102 transition-transform duration-500"
                     />
                   </div>
                   <div className="px-2 pb-2">
@@ -339,7 +358,7 @@ export default function ProductDetailPage() {
                       src={`/images/${recommendedSmall2.image}`}
                       alt={recommendedSmall2.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover group-hover:scale-102 transition-transform duration-500"
                     />
                   </div>
                   <div className="px-2 pb-2">
@@ -354,28 +373,31 @@ export default function ProductDetailPage() {
       </main>
 
       {/* Bottom Bar / Add to Cart CTA (Mobile Only) */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-md w-full bg-white/90 backdrop-blur-xl px-5 pt-4 pb-8 z-50 border-t border-surface-container-highest flex justify-between items-center shadow-lg lg:hidden">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-md w-full bg-white/95 backdrop-blur-xl px-5 pt-3 pb-8 z-50 border-t border-surface-container-highest flex justify-between items-center shadow-lg lg:hidden">
         <div className="text-left">
-          <p className="font-semibold text-xs text-on-surface-variant">Total Price</p>
+          <p className="font-semibold text-xs text-on-surface-variant">Potential Saving</p>
           <p className="font-bold text-xl text-on-surface">${product.price}</p>
         </div>
-        <motion.button 
-          id="addToCart"
-          onClick={handleButtonClick}
-          whileTap={{ scale: 0.96 }}
-          className={`h-14 px-8 rounded-full font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-300 cursor-pointer ${
-            isAdding 
-              ? 'bg-green-600 text-white w-[200px]' 
-              : isInCart
-                ? 'bg-tertiary text-white w-[200px] hover:brightness-110'
-                : 'bg-primary-container text-white w-[200px] hover:brightness-110 dopamine-progress-glow animate-pulse'
-          }`}
-        >
-          <span className="material-symbols-outlined">
-            {isAdding ? 'check_circle' : isInCart ? 'shopping_bag' : 'shopping_cart'}
-          </span>
-          <span>{isAdding ? 'ADDED!' : isInCart ? 'GO TO CART' : 'ADD TO CART'}</span>
-        </motion.button>
+        <div className="flex flex-col items-center">
+          <motion.button 
+            id="addToCart"
+            onClick={handleButtonClick}
+            whileTap={{ scale: 0.96 }}
+            className={`h-14 px-6 rounded-full font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-300 cursor-pointer ${
+              isAdding 
+                ? 'bg-green-600 text-white w-[180px]' 
+                : isInCart
+                  ? 'bg-tertiary text-white w-[180px] hover:brightness-110'
+                  : 'bg-primary-container text-white w-[180px] hover:brightness-110 dopamine-progress-glow'
+            }`}
+          >
+            <span className="material-symbols-outlined">
+              {isAdding ? 'check_circle' : isInCart ? 'shopping_bag' : 'shopping_cart'}
+            </span>
+            <span>{isAdding ? 'ADDED!' : isInCart ? 'GO TO CART' : 'EXPERIENCE SHOPPING'}</span>
+          </motion.button>
+          <span className="text-[9px] text-on-surface-variant font-semibold mt-1 opacity-70">No payment required</span>
+        </div>
       </div>
     </div>
   );

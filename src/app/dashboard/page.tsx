@@ -7,12 +7,16 @@ import { motion } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import DesktopHeader from '@/components/layout/DesktopHeader';
 import BottomNavigation from '@/components/layout/BottomNavigation';
+import AnimatedCounter from '@/components/ui/AnimatedCounter';
 
 export default function SavingsDashboardPage() {
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
 
   const savedAmount = useStore((state) => state.savedAmount);
+  const streak = useStore((state) => state.streak);
+  const longestStreak = useStore((state) => state.longestStreak);
+  const impulsePurchasesAvoided = useStore((state) => state.impulsePurchasesAvoided);
   const orders = useStore((state) => state.orders);
   const hasHydrated = useStore((state) => state.hasHydrated);
 
@@ -30,6 +34,7 @@ export default function SavingsDashboardPage() {
   }
 
   const totalSaved = savedAmount;
+  const thisMonthSaved = orders.length * 120.0; // Mock monthly savings calculated for demonstration
 
   return (
     <div className="min-h-screen bg-background pb-32 flex flex-col relative">
@@ -53,7 +58,7 @@ export default function SavingsDashboardPage() {
         >
           <Image
             src="/images/avatar.jpg"
-            alt="Sarah Portrait"
+            alt="Sarah Sarah portrait"
             width={40}
             height={40}
             className="w-full h-full object-cover"
@@ -75,13 +80,15 @@ export default function SavingsDashboardPage() {
               </div>
               <div className="flex justify-between items-start z-10">
                 <div>
-                  <h3 className="font-bold text-xs text-on-surface-variant uppercase tracking-wider">Total Money Saved</h3>
-                  <p className="text-[10px] text-green-600 font-bold mt-0.5">Impulse buys avoided</p>
+                  <h3 className="font-bold text-xs text-on-surface-variant uppercase tracking-wider">Lifetime Savings</h3>
+                  <p className="text-[10px] text-green-600 font-bold mt-0.5">Real money kept in bank</p>
                 </div>
                 <span className="material-symbols-outlined text-primary text-xl">payments</span>
               </div>
               <div className="mt-4 z-10">
-                <p className="font-extrabold text-4xl text-on-surface tracking-tight">${totalSaved.toFixed(2)}</p>
+                <p className="font-extrabold text-4xl text-on-surface tracking-tight">
+                  <AnimatedCounter value={totalSaved} prefix="$" decimals={2} duration={1.5} />
+                </p>
                 <div className="flex items-center gap-1 mt-2 text-[10px] font-bold text-green-600 bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200/40 w-fit">
                   <span className="material-symbols-outlined text-[12px]">trending_up</span>
                   <span>+18% growth this week</span>
@@ -92,30 +99,39 @@ export default function SavingsDashboardPage() {
             {/* Daily Streak Card */}
             <section className="bg-surface-container-lowest rounded-[32px] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-container/20 flex gap-4 items-center h-[120px]">
               <div className="w-14 h-14 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary-container shadow-inner shrink-0 relative">
-                <span className="material-symbols-outlined text-3xl fill-icon animate-pulse text-[#E25822]">local_fire_department</span>
+                <span className="material-symbols-outlined text-3xl fill-icon text-[#E25822]">local_fire_department</span>
+                <span className="absolute -top-1 -right-1 bg-primary text-white font-extrabold text-[9px] w-5 h-5 rounded-full flex items-center justify-center border border-white">
+                  <AnimatedCounter value={streak} duration={1.0} />
+                </span>
               </div>
               <div>
-                <h3 className="font-bold text-sm text-on-surface">5-Day Saving Streak!</h3>
-                <p className="text-xs text-on-surface-variant mt-0.5">Keep avoiding impulse orders to maintain your daily streak multiplyer.</p>
+                <h3 className="font-bold text-sm text-on-surface">
+                  <AnimatedCounter value={streak} duration={1.0} />-Day Savings Streak!
+                </h3>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  Longest: <span className="font-extrabold text-on-surface">{longestStreak} days</span>. Avoid checkouts to multiply XP.
+                </p>
               </div>
             </section>
           </div>
 
-          {/* Column 2: Growth Chart */}
+          {/* Column 2: Growth Chart & Monthly Summary */}
           <div className="space-y-6">
             <section className="bg-surface-container-lowest rounded-[32px] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-container/20 h-[354px] flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-start mb-3">
                   <div>
-                    <h3 className="font-bold text-xs text-on-surface-variant uppercase tracking-wider">Savings Growth</h3>
-                    <p className="font-bold text-sm text-on-surface mt-0.5">Last 6 Months</p>
+                    <h3 className="font-bold text-xs text-on-surface-variant uppercase tracking-wider">Monthly Summary</h3>
+                    <p className="font-bold text-sm text-on-surface mt-0.5">
+                      Resisted <span className="text-green-600 font-extrabold"><AnimatedCounter value={impulsePurchasesAvoided} duration={1.0} /></span> purchases (saved ${thisMonthSaved.toFixed(2)})
+                    </p>
                   </div>
                   <span className="material-symbols-outlined text-primary">analytics</span>
                 </div>
               </div>
 
-              {/* Six-Month SVG Growth Graph */}
-              <div className="h-40 flex items-end justify-between gap-3 px-1">
+              {/* Six-Month HTML/CSS Growth Graph */}
+              <div className="h-36 flex items-end justify-between gap-3 px-1">
                 {[
                   { label: 'JAN', height: '30%' },
                   { label: 'FEB', height: '45%' },
@@ -148,11 +164,37 @@ export default function SavingsDashboardPage() {
             </section>
           </div>
 
-          {/* Column 3: Badges & Recent Wins */}
+          {/* Column 3: Challenges, Badges & Recent Wins */}
           <div className="md:col-span-2 lg:col-span-1 space-y-6">
-            {/* Achievement Badges */}
+            
+            {/* Weekly Challenge Card */}
             <section className="bg-surface-container-lowest rounded-[32px] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-container/20">
-              <h2 className="font-bold text-sm text-on-surface uppercase tracking-wider mb-4">Your Badges</h2>
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <span className="text-[9px] uppercase font-extrabold tracking-widest text-primary block">Weekly Challenge</span>
+                  <h4 className="font-bold text-sm text-on-surface mt-1">Conquer 3 impulse urges</h4>
+                </div>
+                <div className="bg-primary/10 text-primary text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0">
+                  +250 XP
+                </div>
+              </div>
+              <div className="space-y-2 mt-4">
+                <div className="flex justify-between text-xs text-on-surface-variant font-semibold">
+                  <span>Progress</span>
+                  <span>{orders.length >= 3 ? '3/3' : `${orders.length}/3`}</span>
+                </div>
+                <div className="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-primary transition-all duration-1000 ease-out" 
+                    style={{ width: `${Math.min((orders.length / 3) * 100, 100)}%` }}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Achievement Badges Cabinet */}
+            <section className="bg-surface-container-lowest rounded-[32px] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-container/20">
+              <h2 className="font-bold text-sm text-on-surface uppercase tracking-wider mb-4">Badge Cabinet</h2>
               <div className="flex gap-4 overflow-x-auto pb-2 hide-scrollbar snap-x">
                 {/* Badge 1 */}
                 <motion.div 
@@ -160,7 +202,7 @@ export default function SavingsDashboardPage() {
                   className="flex-shrink-0 w-28 h-36 bg-white border border-outline-variant/20 rounded-[24px] flex flex-col items-center justify-center p-3 text-center shadow-sm snap-start"
                 >
                   <div className="w-12 h-12 bg-secondary-fixed rounded-full flex items-center justify-center mb-3 shadow-inner">
-                    <span className="material-symbols-outlined text-secondary text-2xl fill-icon animate-bounce" style={{ animationDuration: '3s' }}>
+                    <span className="material-symbols-outlined text-secondary text-2xl fill-icon" style={{ animationDuration: '3s' }}>
                       workspace_premium
                     </span>
                   </div>
@@ -184,16 +226,16 @@ export default function SavingsDashboardPage() {
                   className="flex-shrink-0 w-28 h-36 bg-white border border-outline-variant/20 rounded-[24px] flex flex-col items-center justify-center p-3 text-center shadow-sm snap-start"
                 >
                   <div className="w-12 h-12 bg-surface-container flex items-center justify-center mb-3 shadow-inner">
-                    <span className="material-symbols-outlined text-outline text-2xl fill-icon">lock</span>
+                    <span className="material-symbols-outlined text-outline text-2xl fill-icon">shield</span>
                   </div>
-                  <h4 className="font-bold text-[10px] text-outline leading-tight">Impulse Guru</h4>
+                  <h4 className="font-bold text-[10px] text-outline leading-tight">Wallet Shield</h4>
                 </motion.div>
               </div>
             </section>
 
-            {/* Recent Impulse Wins */}
+            {/* Recent Simulated Orders */}
             <section className="bg-surface-container-lowest rounded-[32px] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-container/20">
-              <h2 className="font-bold text-sm text-on-surface uppercase tracking-wider mb-4">Recent Wins</h2>
+              <h2 className="font-bold text-sm text-on-surface uppercase tracking-wider mb-4">Recent Savings Wins</h2>
               <div className="space-y-3">
                 {orders.length === 0 ? (
                   <p className="text-xs text-on-surface-variant text-center py-4">No completed orders yet. Add items to cart to start saving!</p>

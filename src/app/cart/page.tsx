@@ -79,11 +79,13 @@ export default function CartPage() {
       {/* Main Container */}
       <main className="flex-1 max-w-7xl mx-auto px-5 py-6 w-full">
         {cart.length === 0 ? (
-          <div className="text-center py-20 border border-dashed border-outline-variant/30 rounded-[24px] bg-surface-container-lowest max-w-md mx-auto p-5">
-            <span className="material-symbols-outlined text-outline text-[56px] mb-4">shopping_cart</span>
+          <div className="text-center py-20 border border-dashed border-outline-variant/30 rounded-[32px] bg-surface-container-lowest max-w-md mx-auto p-8 relative overflow-hidden flex flex-col items-center">
+            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6 text-primary shadow-inner">
+              <span className="material-symbols-outlined text-[40px] animate-bounce" style={{ animationDuration: '3s' }}>shopping_cart_off</span>
+            </div>
             <h2 className="font-bold text-lg text-on-surface">Your Cart is Empty</h2>
             <p className="text-xs text-on-surface-variant mt-2 max-w-[280px] mx-auto leading-relaxed">
-              Explore our curated selections and add simulated items to start building your wallet savings!
+              Explore our curated collections and experience simulated shopping to accumulate reward points and build savings!
             </p>
             <button 
               onClick={() => router.push('/')}
@@ -103,8 +105,8 @@ export default function CartPage() {
                 <div className="flex justify-between items-center mb-2">
                   <p className="font-bold text-xs text-on-surface">
                     {subtotal >= 150 
-                      ? '🎉 You unlocked FREE Simulated Shipping!' 
-                      : `Add $${remainingForFreeShipping.toFixed(2)} more for FREE simulated shipping!`
+                      ? '🎉 You unlocked simulated free shipping!' 
+                      : `Add $${remainingForFreeShipping.toFixed(2)} more for simulated free shipping!`
                     }
                   </p>
                   <span className="text-[10px] font-bold text-primary">{Math.round(progressPercent)}%</span>
@@ -231,7 +233,7 @@ export default function CartPage() {
                     <span>${total.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between items-center font-bold text-xs text-green-600 bg-green-50 p-3 rounded-xl mt-2 border border-green-200/50">
-                    <span>Simulated Wallet Savings:</span>
+                    <span>Estimated Money Saved:</span>
                     <span>+${(subtotal - discountAmount).toFixed(2)}</span>
                   </div>
                 </div>
@@ -239,7 +241,7 @@ export default function CartPage() {
                 {/* Desktop-only Proceed Button */}
                 <button
                   onClick={() => router.push('/checkout')}
-                  className="hidden lg:block w-full py-4 bg-primary-container text-white font-bold text-sm rounded-squircle shadow-lg hover:brightness-105 active:scale-95 transition-all cursor-pointer mt-4"
+                  className="hidden lg:block w-full py-4 bg-primary-container text-white font-bold text-sm rounded-squircle shadow-lg hover:brightness-105 active:scale-95 transition-all cursor-pointer mt-4 animate-pulse"
                 >
                   Proceed to Checkout
                 </button>

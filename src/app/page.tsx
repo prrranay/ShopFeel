@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import DopamineBar from '@/components/layout/DopamineBar';
 import DesktopHeader from '@/components/layout/DesktopHeader';
@@ -21,13 +22,12 @@ export default function HomePage() {
   const cartCount = hasHydrated ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
 
   const handleSearchFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.target.parentElement?.classList.add('scale-[1.02]');
+    e.target.parentElement?.classList.add('scale-[1.015]');
   };
 
   const handleSearchBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.target.parentElement?.classList.remove('scale-[1.02]');
+    e.target.parentElement?.classList.remove('scale-[1.015]');
   };
-
 
   // Filtered lists for categories / queries
   const filteredProducts = PRODUCTS.filter((product) => {
@@ -86,10 +86,33 @@ export default function HomePage() {
       <DopamineBar />
 
       <main className="pb-32 flex-grow max-w-7xl mx-auto w-full">
-        {/* Greeting Section */}
-        <section className="px-5 mt-6">
-          <h2 className="font-bold text-3xl md:text-4xl text-on-surface leading-tight">Hello, Sarah!</h2>
-          <p className="font-normal text-base text-on-surface-variant mt-1">Ready for some retail therapy?</p>
+        {/* Personalized Greeting Section */}
+        <section className="px-5 mt-6 space-y-4">
+          <div>
+            <h2 className="font-bold text-3xl md:text-4xl text-on-surface leading-tight">Hello, Sarah!</h2>
+            <p className="font-semibold text-xs text-green-600 mt-1 flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-sm">shield_with_heart</span>
+              <span>You resisted 5 impulse purchases this week.</span>
+            </p>
+          </div>
+
+          {/* Today's Goal Card */}
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="bg-gradient-to-r from-primary-container/10 to-secondary-container/10 border border-primary-container/20 rounded-[24px] p-5 flex items-center justify-between shadow-[0_2px_8px_rgba(252,128,25,0.03)]"
+          >
+            <div className="space-y-0.5">
+              <span className="text-[9px] uppercase font-extrabold tracking-widest text-primary">Today&apos;s Goal</span>
+              <h4 className="font-bold text-sm text-on-surface">Avoid one unnecessary purchase</h4>
+              <p className="text-xs text-on-surface-variant">Simulate buying to claim savings.</p>
+            </div>
+            <div className="bg-primary text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full flex items-center gap-1 shadow-sm shrink-0">
+              <span className="material-symbols-outlined text-xs fill-icon animate-pulse">electric_bolt</span>
+              <span>+100 XP</span>
+            </div>
+          </motion.div>
         </section>
 
         {/* Search Bar */}
@@ -135,21 +158,24 @@ export default function HomePage() {
               { id: 'Electronics', label: 'Electronics', icon: 'devices' },
               { id: 'Beauty', label: 'Beauty', icon: 'face_3' },
               { id: 'Home', label: 'Home', icon: 'chair' }
-            ].map((cat) => (
-              <div 
+            ].map((cat, idx) => (
+              <motion.div 
                 key={cat.id}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: idx * 0.05 }}
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`group cursor-pointer aspect-square rounded-[24px] p-5 flex flex-col items-center justify-center gap-2 transition-all duration-300 active:scale-95 ${
                   selectedCategory === cat.id 
                     ? 'bg-secondary-container/20 text-primary border-2 border-primary' 
-                    : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border border-outline-variant/10'
+                    : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low border border-outline-variant/10 shadow-[0_2px_8px_rgba(0,0,0,0.02)]'
                 }`}
               >
                 <div className="w-14 h-14 bg-surface-container rounded-full flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform text-primary shrink-0">
                   <span className="material-symbols-outlined text-2xl">{cat.icon}</span>
                 </div>
                 <span className="font-bold text-xs mt-1">{cat.label}</span>
-              </div>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -169,23 +195,49 @@ export default function HomePage() {
           {/* Responsive Bento / Picks Grid */}
           <div className="px-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {selectedCategory === 'All' && searchQuery === '' ? (
-              // Stitch Bento Grid layout for standard picks
               <>
                 {artisanTote && (
-                  <div className="col-span-2 md:col-span-2">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className="col-span-2 md:col-span-2"
+                  >
                     <ProductCard product={artisanTote} featured={true} />
-                  </div>
+                  </motion.div>
                 )}
-                {vibePro && <ProductCard product={vibePro} />}
-                {elixirItem && <ProductCard product={elixirItem} />}
+                {vibePro && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                  >
+                    <ProductCard product={vibePro} />
+                  </motion.div>
+                )}
+                {elixirItem && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.4 }}
+                  >
+                    <ProductCard product={elixirItem} />
+                  </motion.div>
+                )}
               </>
             ) : (
               // Filtered list grid
               filteredProducts.length > 0 ? (
-                filteredProducts.map((product) => (
-                  <div key={product.id} className={product.id === 'leather-tote' ? 'col-span-2' : ''}>
+                filteredProducts.map((product, idx) => (
+                  <motion.div 
+                    key={product.id} 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                    className={product.id === 'leather-tote' ? 'col-span-2' : ''}
+                  >
                     <ProductCard product={product} featured={product.id === 'leather-tote'} />
-                  </div>
+                  </motion.div>
                 ))
               ) : (
                 <div className="col-span-2 md:col-span-3 lg:col-span-4 py-12 text-center text-on-surface-variant font-medium">

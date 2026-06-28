@@ -18,22 +18,27 @@ export interface SimulatedOrder {
   totalPrice: number;
   savedPrice: number;
   timestamp: string;
-  status: 'Confirmed' | 'Preparing' | 'Packed' | 'Rider Assigned' | 'On the Way' | 'Delivered';
+  status: 'Confirmed' | 'Preparing' | 'Packed' | 'Rider Assigned' | 'Out for Delivery' | 'Almost There' | 'Delivered';
   progress: number; // 0 to 100
   address: string;
   paymentMethod: string;
   riderName?: string;
   riderRating?: string;
   riderAvatar?: string;
+  unboxed?: boolean;
 }
 
 interface SimulatorState {
   cart: CartItem[];
   wishlist: string[]; // Product IDs
   savedAmount: number; // Simulated total savings (starts at 8430)
-  points: number; // starts at 750
+  points: number; // starts at 750 (acts as XP)
   level: number; // starts at 12
   orders: SimulatedOrder[];
+  unboxedOrders: string[]; // Tracks which orders have been unboxed
+  streak: number; // starts at 5
+  longestStreak: number; // starts at 12
+  impulsePurchasesAvoided: number; // starts at 12
   hasHydrated: boolean;
   
   // Cart Actions
@@ -49,6 +54,7 @@ interface SimulatorState {
   // Order Actions
   createOrder: (address: string, paymentMethod: string) => string; // Returns orderId
   updateOrderStatus: (orderId: string, status: SimulatedOrder['status'], progress: number) => void;
+  claimSavings: (orderId: string, amount: number, xp: number) => void;
   
   // Points / Level Actions
   addPoints: (amount: number) => void;
@@ -60,10 +66,14 @@ export const useStore = create<SimulatorState>()(
     (set, get) => ({
       cart: [],
       wishlist: [],
-      savedAmount: 8430, // Start with ₹8,430 (or $8,430) as per design
-      points: 750, // Start with 750 pts
-      level: 12, // Start with level 12
+      savedAmount: 8430, // Starts at $8,430 (or ₹8,430)
+      points: 750, // Starts at 750 XP
+      level: 12, // Starts at level 12
       orders: [],
+      unboxedOrders: [],
+      streak: 5,
+      longestStreak: 12,
+      impulsePurchasesAvoided: 12,
       hasHydrated: false,
       
       addToCart: (item) => set((state) => {
@@ -117,7 +127,7 @@ export const useStore = create<SimulatorState>()(
           id: orderId,
           items: cartItems,
           totalPrice: total + 12.50, // subtotal + tax
-          savedPrice: total, // Simulating that the money was saved!
+          savedPrice: total,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           status: 'Confirmed',
           progress: 10,
@@ -125,26 +135,14 @@ export const useStore = create<SimulatorState>()(
           paymentMethod,
           riderName: 'Marcus Rodriguez',
           riderRating: '4.9',
-          riderAvatar: 'delivery_guy.jpg'
+          riderAvatar: 'delivery_guy.jpg',
+          unboxed: false
         };
         
-        set((state) => {
-          // Increment level if points cross threshold
-          let newPoints = state.points + 150;
-          let newLevel = state.level;
-          if (newPoints >= 1000) {
-            newLevel += 1;
-            newPoints = newPoints - 1000;
-          }
-          
-          return {
-            orders: [newOrder, ...state.orders],
-            savedAmount: state.savedAmount + total, // Money is simulated saved!
-            points: newPoints,
-            level: newLevel,
-            cart: [] // empty cart
-          };
-        });
+        set((state) => ({
+          orders: [newOrder, ...state.orders],
+          cart: [] // Empty cart
+        }));
         
         return orderId;
       },
@@ -154,6 +152,33 @@ export const useStore = create<SimulatorState>()(
           o.id === orderId ? { ...o, status, progress } : o
         )
       })),
+      
+      claimSavings: (orderId, amount, xp) => set((state) => {
+        if (state.unboxedOrders.includes(orderId)) return {}; // Already claimed
+        
+        let newPoints = state.points + xp;
+        let newLevel = state.level;
+        if (newPoints >= 1000) {
+          newLevel += 1;
+          newPoints = newPoints - 1000;
+        }
+        
+        const newStreak = state.streak + 1;
+        const newLongest = newStreak > state.longestStreak ? newStreak : state.longestStreak;
+        
+        return {
+          unboxedOrders: [...state.unboxedOrders, orderId],
+          savedAmount: state.savedAmount + amount,
+          points: newPoints,
+          level: newLevel,
+          streak: newStreak,
+          longestStreak: newLongest,
+          impulsePurchasesAvoided: state.impulsePurchasesAvoided + 1,
+          orders: state.orders.map((o) =>
+            o.id === orderId ? { ...o, unboxed: true } : o
+          )
+        };
+      }),
       
       addPoints: (amount) => set((state) => {
         let newPoints = state.points + amount;
@@ -168,7 +193,7 @@ export const useStore = create<SimulatorState>()(
       setHasHydrated: (state) => set({ hasHydrated: state })
     }),
     {
-      name: 'shopfeel-simulator-storage',
+      name: 'shopfeel-simulator-storage-v2',
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       }

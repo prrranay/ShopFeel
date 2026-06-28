@@ -25,6 +25,9 @@ function ProfileContent() {
 
   const orders = useStore((state) => state.orders);
   const savedAmount = useStore((state) => state.savedAmount);
+  const points = useStore((state) => state.points);
+  const level = useStore((state) => state.level);
+  const streak = useStore((state) => state.streak);
   const clearCart = useStore((state) => state.clearCart);
   const hasHydrated = useStore((state) => state.hasHydrated);
 
@@ -85,6 +88,9 @@ function ProfileContent() {
     }
   ];
 
+  // XP progress calculation
+  const progressPercent = Math.min((points / 1000) * 100, 100);
+
   return (
     <div className="min-h-screen bg-background pb-32 flex flex-col relative">
       {/* Desktop Header */}
@@ -111,17 +117,34 @@ function ProfileContent() {
                 />
               </div>
               <h2 className="font-bold text-xl text-on-surface mt-3">Sarah Jenkins</h2>
-              <p className="text-xs text-on-surface-variant font-medium mt-0.5">Premium Collector since 2026</p>
+              <p className="text-xs text-on-surface-variant font-medium mt-0.5">Level {level} Collector</p>
               
-              <div className="mt-4 flex gap-6 text-center w-full justify-center">
-                <div>
-                  <p className="text-xl font-extrabold text-primary">${savedAmount.toLocaleString()}</p>
-                  <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Saved Wins</p>
+              {/* XP Progress Bar */}
+              <div className="w-full mt-4 space-y-1.5">
+                <div className="flex justify-between text-[10px] text-on-surface-variant font-bold">
+                  <span>VOUCHER PROGRESS</span>
+                  <span>{points}/1000 XP</span>
                 </div>
-                <div className="w-[1px] bg-outline-variant/30"></div>
+                <div className="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div className="h-full bg-primary transition-all duration-1000 ease-out" style={{ width: `${progressPercent}%` }} />
+                </div>
+              </div>
+              
+              {/* Mini Stats Grid */}
+              <div className="mt-6 flex gap-6 text-center w-full justify-center border-t border-outline-variant/10 pt-4">
                 <div>
-                  <p className="text-xl font-extrabold text-secondary">{orders.length + 12}</p>
-                  <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Simulations</p>
+                  <p className="text-lg font-extrabold text-primary">${savedAmount.toLocaleString()}</p>
+                  <p className="text-[9px] text-on-surface-variant font-bold uppercase tracking-wider">Saved Balance</p>
+                </div>
+                <div className="w-[1px] bg-outline-variant/20"></div>
+                <div>
+                  <p className="text-lg font-extrabold text-secondary">{orders.length}</p>
+                  <p className="text-[9px] text-on-surface-variant font-bold uppercase tracking-wider">Unboxed Wins</p>
+                </div>
+                <div className="w-[1px] bg-outline-variant/20"></div>
+                <div>
+                  <p className="text-lg font-extrabold text-[#E25822]">{streak}d</p>
+                  <p className="text-[9px] text-on-surface-variant font-bold uppercase tracking-wider">Active Streak</p>
                 </div>
               </div>
             </section>
@@ -148,7 +171,7 @@ function ProfileContent() {
             {/* Desktop Sidebar Selector (List selector) */}
             <section className="hidden lg:block bg-surface-container-lowest rounded-[24px] p-4 border border-outline-variant/15 shadow-sm space-y-1">
               {([
-                { id: 'history', label: 'Order History', icon: 'history' },
+                { id: 'history', label: 'Unboxing History', icon: 'history' },
                 { id: 'notifications', label: 'Alerts & Messages', icon: 'notifications' },
                 { id: 'settings', label: 'Developer Settings', icon: 'settings' }
               ] as const).map((tab) => (
@@ -174,11 +197,24 @@ function ProfileContent() {
             {/* Active Tab Panel: History */}
             {activeTab === 'history' && (
               <section className="space-y-4">
-                <h3 className="font-bold text-sm text-on-surface uppercase tracking-wider px-1">Order History</h3>
+                <h3 className="font-bold text-sm text-on-surface uppercase tracking-wider px-1">Simulation History</h3>
+                
+                {/* Stats Bento Block */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/10 shadow-xs">
+                    <span className="text-[9px] font-extrabold uppercase text-on-surface-variant tracking-wider block">Favorite Category</span>
+                    <span className="font-bold text-base text-primary mt-1 block">Fashion</span>
+                  </div>
+                  <div className="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/10 shadow-xs">
+                    <span className="text-[9px] font-extrabold uppercase text-on-surface-variant tracking-wider block">Streaks multiplier</span>
+                    <span className="font-bold text-base text-secondary mt-1 block">1.5x Multiplier</span>
+                  </div>
+                </div>
+
                 {orders.length === 0 ? (
                   <div className="text-center py-12 bg-surface-container-lowest rounded-[24px] border border-outline-variant/15 p-5">
                     <span className="material-symbols-outlined text-outline text-[40px] mb-2">worksheets</span>
-                    <p className="text-xs text-on-surface-variant font-medium">No order simulations found.</p>
+                    <p className="text-xs text-on-surface-variant font-medium">No simulated checkouts completed yet.</p>
                   </div>
                 ) : (
                   orders.slice().reverse().map((ord) => {
@@ -212,7 +248,7 @@ function ProfileContent() {
                         <div className="text-right">
                           <p className="font-extrabold text-sm text-primary">${price.toFixed(2)}</p>
                           <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full font-bold text-[9px] bg-green-50 text-green-700 border border-green-200/40">
-                            {ord.status}
+                            {ord.unboxed ? 'Unboxed' : 'Delivered'}
                           </span>
                         </div>
                       </div>
